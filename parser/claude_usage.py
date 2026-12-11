@@ -34,6 +34,9 @@ SCHEMA_VERSION = 1
 # still captured rather than dropped.
 METRIC_RE = re.compile(
     r"^\s*Current\s+(?P<label>[^:]+?)\s*:\s*(?P<pct>\d+(?:\.\d+)?)\s*%\s*used"
+    # Newer CLIs insert extra segments before the reset, e.g.
+    # "31% used · 2h 46m of 5h · resets ..." / "27% used · day 2 of 7 · resets ...".
+    r"(?:\s*[·|](?!\s*resets\b)\s*[^·|\n]+?)*"
     r"(?:\s*[·|,-]\s*resets\s+(?P<reset>[^\n]+?))?\s*$",
     re.MULTILINE | re.IGNORECASE,
 )
