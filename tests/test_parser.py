@@ -34,6 +34,12 @@ NO_FABLE = """Current session: 88% used · resets Sep 4 at 1:40pm (America/Denve
 Current week (all models): 91% used · resets Sep 7 at 8am (America/Denver)
 """
 
+# Dec 2026 CLI: extra "· elapsed" segment between "used" and "resets".
+SEGMENTED = """Current session: 31% used · 2h 46m of 5h · resets Sep 4 at 1:40pm (America/Denver)
+Current week (all models): 27% used · day 2 of 7 · resets Sep 7 at 8am (America/Denver)
+Current week (Fable): 0% used · resets Sep 7 at 8am (America/Denver)
+"""
+
 FRACTIONAL = "Current session: 99.5% used\nCurrent week (all models): 0% used\n"
 
 failures = []
@@ -44,6 +50,13 @@ def check(name, cond, detail=""):
     else:
         print(f"  FAIL {name} {detail}")
         failures.append(name)
+
+print("segmented format")
+d = parse_usage(SEGMENTED, now=NOW)
+check("schema_ok", d["schema_ok"], d.get("missing_keys"))
+check("session used 31", d["metrics"]["session"]["used_pct"] == 31.0)
+check("week used 27", d["metrics"]["week_all_models"]["used_pct"] == 27.0)
+check("session reset parsed", d["metrics"]["session"]["reset"]["raw"].startswith("Sep 4 at 1:40pm"))
 
 print("slug normalisation")
 check("week (all models)", slug("week (all models)") == "week_all_models")
